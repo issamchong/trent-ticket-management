@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import type { Ticket, ChatMessage } from '@/lib/types';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription, CardFooter } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -10,13 +10,27 @@ import { format, formatDistanceToNow } from 'date-fns';
 import { User, Tag, Calendar, Info, MessageSquare, Clock } from 'lucide-react';
 import { Separator } from './ui/separator';
 
-function DetailItem({ icon: Icon, label, value }: { icon: React.ElementType, label: string, value: string }) {
+function FormattedDate({ dateString }: { dateString: string }) {
+  const [formattedDate, setFormattedDate] = useState('');
+
+  useEffect(() => {
+    setFormattedDate(format(new Date(dateString), "PPP p"));
+  }, [dateString]);
+
+  if (!formattedDate) {
+    return null; // Or a loading skeleton
+  }
+
+  return <>{formattedDate}</>;
+}
+
+function DetailItem({ icon: Icon, label, value }: { icon: React.ElementType, label: string, value: React.ReactNode }) {
   return (
     <div className="flex items-start text-sm">
       <Icon className="h-4 w-4 mr-3 mt-0.5 shrink-0 text-muted-foreground" />
       <div>
         <p className="font-medium text-muted-foreground">{label}</p>
-        <p className="text-foreground">{value}</p>
+        <div className="text-foreground">{value}</div>
       </div>
     </div>
   );
@@ -95,8 +109,8 @@ export function TicketDetailView({ ticket: initialTicket }: { ticket: Ticket }) 
                 <Separator/>
                 <DetailItem icon={User} label="Submitter" value={`${ticket.user.name} (${ticket.user.email})`} />
                 <DetailItem icon={Tag} label="Category" value={ticket.category} />
-                <DetailItem icon={Calendar} label="Created" value={format(new Date(ticket.createdAt), "PPP p")} />
-                <DetailItem icon={Clock} label="Last Updated" value={format(new Date(ticket.updatedAt), "PPP p")} />
+                <DetailItem icon={Calendar} label="Created" value={<FormattedDate dateString={ticket.createdAt} />} />
+                <DetailItem icon={Clock} label="Last Updated" value={<FormattedDate dateString={ticket.updatedAt} />} />
             </CardContent>
            </Card>
         </div>
