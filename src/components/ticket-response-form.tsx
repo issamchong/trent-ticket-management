@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef, useEffect } from 'react';
-import { useFormState, useFormStatus } from 'react-dom';
+import { useActionState } from 'react';
+import { useFormStatus } from 'react-dom';
 import { addResponse } from '@/lib/actions';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
@@ -30,7 +31,7 @@ export function TicketResponseForm({ ticketId, onAddResponse }: { ticketId: stri
   const { toast } = useToast();
   const formRef = useRef<HTMLFormElement>(null);
   
-  const [state, formAction] = useFormState(addResponse.bind(null, ticketId), null);
+  const [state, formAction] = useActionState(addResponse.bind(null, ticketId), null);
 
   useEffect(() => {
     if (state?.success) {
